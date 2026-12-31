@@ -14,6 +14,7 @@
     <label>Pace (min/km) <input id="pace" type="number" min="3" max="12" step="0.1" value="6" required></label>
     <button type="button" id="locate">My location</button>
     <button type="submit">Generate route</button>
+    <button type="button" id="download" disabled>Save GPX</button>
     <span id="message">Click the map to choose your starting point.</span>
 </form>
 <div id="map"></div>
@@ -30,6 +31,29 @@
 
     let startMarker = null;
     let routeLine = null;
+    let currentRoute = null;
+    const downloadButton = document.getElementById("download");
+
+    function toGpx(route) {
+        const points = route.points
+            .map(point => `<trkpt lat="${point.lat}" lon="${point.lon}"></trkpt>`)
+            .join("\n");
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Running Routes" xmlns="http://www.topografix.com/GPX/1/1">
+<trk><name>Run ${route.kilometers.toFixed(1)} km</name><trkseg>
+${points}
+</trkseg></trk>
+</gpx>`;
+    }
+
+    downloadButton.addEventListener("click", () => {
+        const file = new Blob([toGpx(currentRoute)], { type: "application/gpx+xml" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(file);
+        link.download = `run-${currentRoute.kilometers.toFixed(1)}km.gpx`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
 
     function setStart(latlng) {
         if (startMarker) {
@@ -72,6 +96,8 @@
         }
 
         const route = await response.json();
+        currentRoute = route;
+        downloadButton.disabled = false;
         if (routeLine) {
             routeLine.remove();
         }
