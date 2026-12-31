@@ -13,7 +13,7 @@
     <label>Minutes <input id="minutes" type="number" min="5" max="300" value="30" required></label>
     <label>Pace (min/km) <input id="pace" type="number" min="3" max="12" step="0.1" value="6" required></label>
     <button type="button" id="locate">My location</button>
-    <button type="submit">Calculate</button>
+    <button type="submit">Generate route</button>
     <span id="message">Click the map to choose your starting point.</span>
 </form>
 <div id="map"></div>
@@ -29,6 +29,7 @@
     }).addTo(map);
 
     let startMarker = null;
+    let routeLine = null;
 
     function setStart(latlng) {
         if (startMarker) {
@@ -53,15 +54,30 @@
             message.textContent = "Choose a starting point first.";
             return;
         }
-        const minutes = document.getElementById("minutes").value;
-        const pace = document.getElementById("pace").value;
-        const response = await fetch(`/api/distance?minutes=${minutes}&pace=${pace}`);
+
+        const start = startMarker.getLatLng();
+        const params = new URLSearchParams({
+            lat: start.lat,
+            lon: start.lng,
+            minutes: document.getElementById("minutes").value,
+            pace: document.getElementById("pace").value,
+            seed: Math.floor(Math.random() * 1000000)
+        });
+
+        message.textContent = "Generating route...";
+        const response = await fetch(`/api/route?${params}`);
         if (!response.ok) {
-            message.textContent = "Something went wrong.";
+            message.textContent = "No route found. Try another starting point in Utrecht.";
             return;
         }
-        const distance = await response.json();
-        message.textContent = `your route will be about ${distance.kilometers.toFixed(1)} km.`;
+
+        const route = await response.json();
+        if (routeLine) {
+            routeLine.remove();
+        }
+        routeLine = L.polyline(route.points, { color: "#e4572e", weight: 5 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+        message.textContent = `Your route is ${route.kilometers.toFixed(1)} km. Click again for a different one.`;
     });
 </script>
 </body>
