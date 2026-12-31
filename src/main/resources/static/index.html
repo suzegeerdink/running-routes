@@ -77,7 +77,7 @@
         }
         routeLine = L.polyline(route.points, { color: "#e4572e", weight: 5 }).addTo(map);
         map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
-        message.textContent = `Your route is ${route.kilometers.toFixed(1)} km. Click again for a different one.`;
+        message.textContent = `Your route is ${route.kilometers.toFixed(1)} km, with ${route.busyKilometers.toFixed(1)} km on busy roads.`;
     });
 </script>
 </body>
