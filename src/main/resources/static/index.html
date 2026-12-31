@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Running Routes</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<form id="route-form">
+    <label>Minutes <input id="minutes" type="number" min="5" max="300" value="30" required></label>
+    <label>Pace (min/km) <input id="pace" type="number" min="3" max="12" step="0.1" value="6" required></label>
+    <button type="button" id="locate">My location</button>
+    <button type="submit">Calculate</button>
+    <span id="message">Click the map to choose your starting point.</span>
+</form>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const message = document.getElementById("message");
+    const map = L.map("map").setView([52.1, 5.3], 8);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    let startMarker = null;
+
+    function setStart(latlng) {
+        if (startMarker) {
+            startMarker.setLatLng(latlng);
+        } else {
+            startMarker = L.marker(latlng).addTo(map);
+        }
+        message.textContent = "Starting point selected.";
+    }
+
+    map.on("click", event => setStart(event.latlng));
+    map.on("locationfound", event => setStart(event.latlng));
+    map.on("locationerror", () => message.textContent = "Location not found. Click the map instead.");
+
+    document.getElementById("locate").addEventListener("click", () => {
+        map.locate({ setView: true, maxZoom: 15 });
+    });
+
+    document.getElementById("route-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!startMarker) {
+            message.textContent = "Choose a starting point first.";
+            return;
+        }
+        const minutes = document.getElementById("minutes").value;
+        const pace = document.getElementById("pace").value;
+        const response = await fetch(`/api/distance?minutes=${minutes}&pace=${pace}`);
+        if (!response.ok) {
+            message.textContent = "Something went wrong.";
+            return;
+        }
+        const distance = await response.json();
+        message.textContent = `your route will be about ${distance.kilometers.toFixed(1)} km.`;
+    });
+</script>
+</body>
+</html>

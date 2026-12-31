@@ -1,0 +1,68 @@
+:root {
+    --accent: purple;
+    --text: #1f2933;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+}
+
+#map {
+    height: 100vh;
+}
+
+#route-form {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    box-sizing: border-box;
+    width: min(420px, 92vw);
+    padding: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.2);
+}
+
+#route-form label {
+    flex: 1;
+    font-size: 10px;
+}
+
+#route-form input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+}
+
+#route-form button {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+}
+
+#route-form button[type="submit"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+#message {
+    width: 100%;
+    font-size: 14px;
+}
