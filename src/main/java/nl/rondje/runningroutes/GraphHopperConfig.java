@@ -10,14 +10,18 @@ import com.graphhopper.util.GHUtility;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.beans.factory.annotation.Value;
+
 @Configuration
 public class GraphHopperConfig {
 
     @Bean
-    public GraphHopper graphHopper() {
+    public GraphHopper graphHopper(
+            @Value("${routes.map-file}") String mapFile,
+            @Value("${routes.cache-dir}") String cacheDir) {
         GraphHopper hopper = new GraphHopper();
-        hopper.setOSMFile("data/utrecht-latest.osm.pbf");
-        hopper.setGraphHopperLocation("data/graph-cache");
+        hopper.setOSMFile(mapFile);
+        hopper.setGraphHopperLocation(cacheDir);
         hopper.setImportRegistry(registryWithBusyRoads());
         hopper.setEncodedValuesString("foot_access, foot_priority, foot_average_speed, "
                 + "foot_road_access, hike_rating, mtb_rating, country, road_class, busy_road");

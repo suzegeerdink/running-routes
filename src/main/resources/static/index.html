@@ -12,7 +12,7 @@
 <form id="route-form">
     <h1>Running Routes</h1>
     <p id="message" aria-live="polite">Click the map to choose your starting point.</p>
-    <label>Minutes <input id="minutes" type="number" min="5" max="300" value="30" required></label>
+    <label>Minutes <input id="minutes" type="number" min="5" max="180" value="30" required></label>
     <label>Pace (min/km) <input id="pace" type="number" min="3" max="12" step="0.1" value="6" required></label>
     <button type="submit">Generate route</button>
     <button type="button" id="locate">My location</button>
@@ -120,7 +120,7 @@ ${points}
         message.textContent = "Generating route...";
         const response = await fetch(`/api/route?${params}`);
         if (!response.ok) {
-            message.textContent = "No route found. Try another starting point in Utrecht.";
+            message.textContent = "No route found. Try another starting point in Utrecht or Noord-Holland.";
             return;
         }
 

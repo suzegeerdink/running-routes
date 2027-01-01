@@ -23,7 +23,9 @@ public class RouteController {
             @RequestParam double minutes,
             @RequestParam(defaultValue = "6.0") double pace,
             @RequestParam(defaultValue = "0") long seed) {
-        try {
+        if (!(minutes >= 5 && minutes <= 180) || !(pace >= 3 && pace <= 12)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Minutes or pace out of range");
+        } try {
             return routeService.findBestRoute(lat, lon, minutes / pace * 1000, seed);
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
