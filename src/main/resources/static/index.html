@@ -10,12 +10,13 @@
 </head>
 <body>
 <form id="route-form">
+    <h1>Running Routes</h1>
+    <p id="message" aria-live="polite">Click the map to choose your starting point.</p>
     <label>Minutes <input id="minutes" type="number" min="5" max="300" value="30" required></label>
     <label>Pace (min/km) <input id="pace" type="number" min="3" max="12" step="0.1" value="6" required></label>
-    <button type="button" id="locate">My location</button>
     <button type="submit">Generate route</button>
+    <button type="button" id="locate">My location</button>
     <button type="button" id="download" disabled>Save GPX</button>
-    <span id="message">Click the map to choose your starting point.</span>
 </form>
 <div id="map"></div>
 
@@ -55,12 +56,40 @@ ${points}
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     });
 
+    new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById("map"));
+
+    const mapElement = document.getElementById("map");
+    let mouseTimer = null;
+
+    mapElement.addEventListener("mousemove", () => {
+        mapElement.classList.add("mouse-moving");
+        clearTimeout(mouseTimer);
+        mouseTimer = setTimeout(() => mapElement.classList.remove("mouse-moving"), 100);
+    });
+
+    const startIcon = L.divIcon({
+        className: "",
+        html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="40" height="40">
+        <path d="M16 31C10 22 5 17 5 12a11 11 0 0 1 22 0c0 5-5 10-11 19z"
+              style="fill: var(--accent); stroke: white; stroke-width: 1.5"/>
+        <circle cx="16" cy="12" r="4" fill="white"/>
+    </svg>`,
+        iconSize: [40, 40],
+        iconAnchor: [20, 39]
+    });
+
     function setStart(latlng) {
         if (startMarker) {
             startMarker.setLatLng(latlng);
         } else {
-            startMarker = L.marker(latlng).addTo(map);
+            startMarker = L.marker(latlng, { icon: startIcon }).addTo(map);
         }
+        if (routeLine) {
+            routeLine.remove();
+            routeLine = null;
+        }
+        currentRoute = null;
+        downloadButton.disabled = true;
         message.textContent = "Starting point selected.";
     }
 
@@ -101,7 +130,8 @@ ${points}
         if (routeLine) {
             routeLine.remove();
         }
-        routeLine = L.polyline(route.points, { color: "#e4572e", weight: 5 }).addTo(map);
+        const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+        routeLine = L.polyline(route.points, { color: accent, weight: 5 }).addTo(map);
         map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
         message.textContent = `Your route is ${route.kilometers.toFixed(1)} km, with ${route.busyKilometers.toFixed(1)} km on busy roads.`;
     });
